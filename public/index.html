@@ -24,6 +24,7 @@
   h2{margin:0 0 12px;font-size:1.2rem}
   label{display:block;font-weight:700;margin:10px 0 4px}
   .q{background:var(--pink);padding:10px 12px;border-radius:14px;font-weight:700;margin:8px 0}
+    .example{background:#fff;border:2px dashed var(--accent);color:var(--text);border-radius:14px;padding:10px 12px;margin:8px 0 12px;font-size:.92rem;line-height:1.7}
   input[type=text]{width:100%;padding:11px 14px;border:2px solid var(--line);border-radius:14px;font-size:1rem;background:#fff;color:var(--text);font-family:inherit;margin-bottom:8px}
   input:focus{outline:none;border-color:var(--accent)}
   button{font-family:inherit;border:none;border-radius:999px;padding:11px 22px;font-size:1rem;font-weight:700;cursor:pointer;color:#fff;background:var(--accent);box-shadow:0 4px 0 var(--accent-dk)}
@@ -130,9 +131,14 @@ async function viewJoin(){
     <label>你的名字</label>
     <input type="text" id="name" placeholder="例如:小明" maxlength="20">
     <div class="q">請比3個提示描述你份心水禮物 !!唔好直接開名!!</div>
-    <input type="text" id="h1" placeholder="提示 1" maxlength="40">
-    <input type="text" id="h2" placeholder="提示 2" maxlength="40">
-    <input type="text" id="h3" placeholder="提示 3" maxlength="40">
+    <div class="example">
+      <b>Example ✨</b><br>
+      心水禮物:Hand Cream<br>
+      我會打的提示:方便攜帶 / 可修飾的一對手 / KAO有出
+    </div>
+    <input type="text" id="h1" placeholder="提示 1,例如:方便攜帶" maxlength="40">
+    <input type="text" id="h2" placeholder="提示 2,例如:可修飾的一對手" maxlength="40">
+    <input type="text" id="h3" placeholder="提示 3,例如:KAO有出" maxlength="40">
     <div class="msg" id="msg"></div>
     <div class="row"><button onclick="join()">➕ 提交報名</button></div></div>`;
 }
