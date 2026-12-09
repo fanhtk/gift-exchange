@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎁 年末派對交換禮物</title>
+<style>
+  :root{--bg:#fff4e6;--card:#fffdf8;--red:#e86a5c;--green:#6aa96b;--yellow:#ffd98a;--brown:#6b4a3a;--pink:#ffd6d0}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--brown);
+    background-image:radial-gradient(var(--yellow) 2px,transparent 2px);background-size:28px 28px}
+  .wrap{max-width:720px;margin:0 auto;padding:24px 16px 60px}
+  h1{text-align:center;font-size:1.9rem;margin:10px 0 4px}
+  .sub{text-align:center;margin-bottom:20px;opacity:.8}
+  .card{background:var(--card);border-radius:22px;padding:20px;margin-bottom:18px;box-shadow:0 6px 0 #f0d9b5;border:3px solid #f3dcb8}
+  h2{margin:0 0 12px;font-size:1.2rem}
+  label{display:block;font-weight:700;margin:10px 0 4px}
+  .q{background:var(--pink);padding:10px 12px;border-radius:14px;font-weight:700;margin:8px 0}
+  input[type=text]{width:100%;padding:11px 14px;border:2px solid #f0d9b5;border-radius:14px;font-size:1rem;background:#fff;color:var(--brown);font-family:inherit;margin-bottom:8px}
+  input:focus{outline:none;border-color:var(--red)}
+  button{font-family:inherit;border:none;border-radius:999px;padding:11px 22px;font-size:1rem;font-weight:700;cursor:pointer;color:#fff;background:var(--red);box-shadow:0 4px 0 #c24f43}
+  button:active{transform:translateY(3px);box-shadow:0 1px 0 #c24f43}
+  button.green{background:var(--green);box-shadow:0 4px 0 #4f864f}
+  button.ghost{background:#fff;color:var(--brown);box-shadow:0 4px 0 #e5cfa8;border:2px solid #f0d9b5}
+  button.small{padding:5px 12px;font-size:.85rem;box-shadow:none}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  ul{list-style:none;padding:0;margin:0}
+  li.p{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:14px;padding:10px 14px;margin:8px 0;border:2px dashed #f0d9b5}
+  .msg{color:var(--red);font-weight:700;min-height:1.3em;margin-top:8px}
+  .linkbox{background:#fff;border:2px dashed var(--yellow);border-radius:14px;padding:10px;word-break:break-all;font-size:.9rem;margin:8px 0}
+  .big{font-size:1.6rem;font-weight:700;text-align:center;margin:10px 0}
+  .hint{background:var(--yellow);border-radius:12px;padding:8px 12px;margin:6px 0}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎄 年末派對交換禮物 🎁</h1>
+  <div class="sub" id="sub"></div>
+  <div id="app"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id), app=$("app");
+const P=new URLSearchParams(location.search), E=P.get("e"), A=P.get("a"), T=P.get("t");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const api=async(path,body)=>{
+  const r=await fetch("/api/"+path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});
+  const d=await r.json(); if(!r.ok) throw new Error(d.error||"發生錯誤"); return d;
+};
+const base=location.origin+location.pathname;
+const copy=t=>navigator.clipboard.writeText(t).then(()=>alert("已複製 ✅"));
+
+/* ---------- 路由 ---------- */
+(async()=>{
+  try{
+    if(!E) return viewCreate();
+    if(A) return viewAdmin();
+    if(T) return viewMe();
+    return viewJoin();
+  }catch(e){ app.innerHTML=`<div class="card">😢 ${esc(e.message)}</div>`; }
+})();
+
+/* ---------- 建立活動 ---------- */
+function viewCreate(){
+  $("sub").textContent="主辦人建立活動,再分享連結俾大家";
+  app.innerHTML=`<div class="card"><h2>🎅 建立新活動</h2>
+    <input type="text" id="title" placeholder="活動名稱,例如:公司聖誕交換禮物" maxlength="40">
+    <div class="msg" id="msg"></div>
+    <div class="row"><button onclick="createEv()">✨ 建立</button></div></div>`;
+}
+async function createEv(){
+  try{
+    const d=await api("create",{title:$("title").value.trim()});
+    localStorage.setItem("admin-"+d.eventId,d.adminKey);
+    location.href=`${base}?e=${d.eventId}&a=${d.adminKey}`;
+  }catch(e){$("msg").textContent=e.message}
+}
+
+/* ---------- 主辦人頁 ---------- */
+async function viewAdmin(){
+  const d=await api(`admin?e=${E}&a=${A}`);
+  $("sub").textContent=d.title;
+  const joinLink=`${base}?e=${E}`, adminLink=location.href;
+  app.innerHTML=`
+  <div class="card"><h2>📣 1. 分享報名連結俾大家</h2>
+    <div class="linkbox">${joinLink}</div>
+    <div class="row"><button onclick="copy('${joinLink}')">📋 複製報名連結</button></div></div>
+  <div class="card"><h2>👥 2. 參加者(${d.people.length} 人)</h2>
+    <ul>${d.people.map(p=>`<li class="p"><span>🧸 ${esc(p.name)}</span>
+      ${d.drawn?"":`<button class="small" onclick="rm('${p.id}')">刪除</button>`}</li>`).join("")||"<div>未有人報名</div>"}</ul>
+    <div class="msg" id="msg"></div>
+    <div class="row">
+      ${d.drawn
+        ?`<button class="ghost" onclick="reset()">🔄 重置抽籤(會令所有人結果改變)</button>`
+        :`<button class="green" onclick="draw()">🎲 一鍵抽籤</button>`}
+      <button class="ghost" onclick="location.reload()">↻ 更新名單</button></div>
+    ${d.drawn?`<p>✅ 已抽籤!請通知大家入返自己嘅專屬 link 睇結果。你睇唔到任何人嘅配對。</p>`:""}
+  </div>
+  <div class="card"><h2>🔑 主辦人連結(請自己保存)</h2>
+    <div class="linkbox">${adminLink}</div>
+    <div class="row"><button class="ghost" onclick="copy(location.href)">📋 複製</button></div></div>`;
+}
+async function rm(id){ if(confirm("確定刪除?")){await api("remove",{e:E,a:A,id}); viewAdmin();} }
+async function draw(){
+  if(!confirm("確定參加人數無誤,開始抽籤?")) return;
+  try{await api("draw",{e:E,a:A}); viewAdmin();}catch(e){$("msg").textContent=e.message}
+}
+async function reset(){
+  if(!confirm("重置後要再抽籤,大家嘅結果會改變。確定?")) return;
+  await api("reset",{e:E,a:A}); viewAdmin();
+}
+
+/* ---------- 參加者報名頁 ---------- */
+async function viewJoin(){
+  const d=await api("event?e="+E);
+  $("sub").textContent=d.title;
+  const saved=localStorage.getItem("token-"+E);
+  if(saved){
+    app.innerHTML=`<div class="card"><h2>你已經報名咗 🎉</h2>
+      <div class="row"><button onclick="location.href='${base}?e=${E}&t=${saved}'">前往我的專屬連結</button></div></div>`;
+    return;
+  }
+  if(d.drawn){ app.innerHTML=`<div class="card">⛔ 已經抽籤,不能再報名。</div>`; return; }
+  app.innerHTML=`<div class="card"><h2>📝 報名參加(目前 ${d.count} 人)</h2>
+    <label>你的名字</label>
+    <input type="text" id="name" placeholder="例如:小明" maxlength="20">
+    <div class="q">請比3個提示描述你份心水禮物 !!唔好直接開名!!</div>
+    <input type="text" id="h1" placeholder="提示 1" maxlength="40">
+    <input type="text" id="h2" placeholder="提示 2" maxlength="40">
+    <input type="text" id="h3" placeholder="提示 3" maxlength="40">
+    <div class="msg" id="msg"></div>
+    <div class="row"><button onclick="join()">➕ 提交報名</button></div></div>`;
+}
+async function join(){
+  try{
+    const d=await api("join",{e:E,name:$("name").value,hints:[$("h1").value,$("h2").value,$("h3").value]});
+    localStorage.setItem("token-"+E,d.token);
+    location.href=`${base}?e=${E}&t=${d.token}`;
+  }catch(e){$("msg").textContent=e.message}
+}
+
+/* ---------- 專屬連結頁 ---------- */
+let result=null;
+async function viewMe(){
+  const d=await api(`me?e=${E}&t=${T}`);
+  $("sub").textContent=d.title;
+  const link=location.href;
+  if(!d.drawn){
+    app.innerHTML=`<div class="card"><h2>Hi ${esc(d.name)} 👋</h2>
+      <p>你已成功報名!主辦人抽籤之後,返嚟呢個連結就睇到結果 🎁</p>
+      <p><b>請收藏你嘅專屬連結:</b></p><div class="linkbox">${link}</div>
+      <div class="row"><button onclick="copy(location.href)">📋 複製連結</button>
+      <button class="ghost" onclick="location.reload()">↻ 睇下抽咗未</button></div></div>`;
+    return;
+  }
+  result=d;
+  app.innerHTML=`<div class="card"><h2>Hi ${esc(d.name)} 🎅 你要送禮物俾:</h2>
+    <div class="big">🎁 ${esc(d.receiver.name)}</div>
+    <div>${d.receiver.hints.map((h,i)=>`<div class="hint">💡 提示${i+1}:${esc(h)}</div>`).join("")}</div>
+    <div class="row"><button onclick="saveImg()">📸 儲存為圖片</button></div>
+    <p style="opacity:.7;font-size:.85rem">請勿俾其他人睇到呢個結果 🤫</p></div>`;
+}
+
+/* ---------- 一鍵儲存圖片(Canvas,無需外部套件) ---------- */
+function wrap(ctx,text,maxW){
+  const lines=[];let line="";
+  for(const ch of text){ if(ctx.measureText(line+ch).width>maxW){lines.push(line);line=ch}else line+=ch }
+  if(line)lines.push(line); return lines;
+}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function saveImg(){
+  const W=750,H=1000,c=document.createElement("canvas");c.width=W;c.height=H;
+  const x=c.getContext("2d"),F='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  x.fillStyle="#fff4e6";x.fillRect(0,0,W,H);
+  x.fillStyle="#ffd98a";
+  for(let i=0;i<W;i+=40)for(let j=0;j<H;j+=40){x.beginPath();x.arc(i+10,j+10,2.5,0,7);x.fill()}
+  x.fillStyle="#fffdf8";x.strokeStyle="#f3dcb8";x.lineWidth=6;
+  rr(x,40,40,W-80,H-80,40);x.fill();x.stroke();
+  x.textAlign="center";x.fillStyle="#6b4a3a";
+  x.font=`bold 40px ${F}`;x.fillText("🎄 "+result.title,W/2,130,W-140);
+  x.font=`28px ${F}`;x.fillText(`${result.name},你要送禮物俾`,W/2,220);
+  x.fillStyle="#ffd6d0";rr(x,120,260,W-240,120,30);x.fill();
+  x.fillStyle="#e86a5c";x.font=`bold 64px ${F}`;x.fillText("🎁 "+result.receiver.name,W/2,342,W-280);
+  let y=450;
+  result.receiver.hints.forEach((h,i)=>{
+    x.font=`28px ${F}`;
+    const lines=wrap(x,`💡 提示${i+1}:${h}`,W-240), bh=lines.length*40+30;
+    x.fillStyle="#ffd98a";rr(x,100,y,W-200,bh,24);x.fill();
+    x.fillStyle="#6b4a3a";x.textAlign="left";
+    lines.forEach((l,k)=>x.fillText(l,125,y+42+k*40));
+    x.textAlign="center";y+=bh+24;
+  });
+  x.font=`22px ${F}`;x.fillStyle="#6b4a3a";x.globalAlpha=.6;
+  x.fillText("🤫 請保密,派對當日先揭曉!",W/2,H-90);x.globalAlpha=1;
+  const a=document.createElement("a");a.download=`交換禮物-${result.name}.png`;a.href=c.toDataURL("image/png");a.click();
+}
+</script>
+</body>
+</html>
