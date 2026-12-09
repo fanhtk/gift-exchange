@@ -16,7 +16,7 @@ export default async (req) => {
   const body = req.method === "POST" ? await req.json().catch(() => ({})) : {};
 
   if (route === "create" && req.method === "POST") {
-    const title = String(body.title || "年末派對交換禮物").slice(0, 40);
+    const title = String(body.title || "瀝添二七年度秘密送禮大會").slice(0, 40);
     const id = rid(8), adminKey = rid(16);
     await save(id, { title, adminKey, drawn: false, people: [], pairs: {} });
     return json({ eventId: id, adminKey });
