@@ -3,40 +3,48 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>🎁 年末派對交換禮物</title>
+<title>🎉 瀝添二七年度秘密送禮大會 🎁</title>
 <style>
-  :root{--bg:#fff4e6;--card:#fffdf8;--red:#e86a5c;--green:#6aa96b;--yellow:#ffd98a;--brown:#6b4a3a;--pink:#ffd6d0}
+  :root{
+    --card:#fffafe; --accent:#d46fb0; --accent-dk:#a94d8d;
+    --teal:#4fb5ad; --teal-dk:#38918a;
+    --lav:#e4d4fa; --line:#e3d2f7; --shadow:#d6c1ee;
+    --pink:#fbd3ea; --text:#4a3566;
+  }
   *{box-sizing:border-box}
-  body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--brown);
-    background-image:radial-gradient(var(--yellow) 2px,transparent 2px);background-size:28px 28px}
+  body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--text);min-height:100vh;
+    background:
+      radial-gradient(rgba(255,255,255,.65) 2px,transparent 2px) 0 0/28px 28px,
+      linear-gradient(180deg,#cdbaf0 0%,#e3c6ef 45%,#f9d2e6 100%) fixed}
   .wrap{max-width:720px;margin:0 auto;padding:24px 16px 60px}
-  h1{text-align:center;font-size:1.9rem;margin:10px 0 4px}
-  .sub{text-align:center;margin-bottom:20px;opacity:.8}
-  .card{background:var(--card);border-radius:22px;padding:20px;margin-bottom:18px;box-shadow:0 6px 0 #f0d9b5;border:3px solid #f3dcb8}
+  h1{text-align:center;font-size:1.7rem;margin:10px 0 4px;text-shadow:0 2px 0 rgba(255,255,255,.7)}
+  .sub{text-align:center;margin-bottom:16px;font-weight:700}
+  .budget{background:#fff;border:2px dashed var(--accent);color:var(--accent-dk);border-radius:16px;padding:10px 14px;text-align:center;font-weight:700;margin-bottom:18px}
+  .card{background:var(--card);border-radius:22px;padding:20px;margin-bottom:18px;box-shadow:0 6px 0 var(--shadow);border:3px solid var(--line)}
   h2{margin:0 0 12px;font-size:1.2rem}
   label{display:block;font-weight:700;margin:10px 0 4px}
   .q{background:var(--pink);padding:10px 12px;border-radius:14px;font-weight:700;margin:8px 0}
-  input[type=text]{width:100%;padding:11px 14px;border:2px solid #f0d9b5;border-radius:14px;font-size:1rem;background:#fff;color:var(--brown);font-family:inherit;margin-bottom:8px}
-  input:focus{outline:none;border-color:var(--red)}
-  button{font-family:inherit;border:none;border-radius:999px;padding:11px 22px;font-size:1rem;font-weight:700;cursor:pointer;color:#fff;background:var(--red);box-shadow:0 4px 0 #c24f43}
-  button:active{transform:translateY(3px);box-shadow:0 1px 0 #c24f43}
-  button.green{background:var(--green);box-shadow:0 4px 0 #4f864f}
-  button.ghost{background:#fff;color:var(--brown);box-shadow:0 4px 0 #e5cfa8;border:2px solid #f0d9b5}
+  input[type=text]{width:100%;padding:11px 14px;border:2px solid var(--line);border-radius:14px;font-size:1rem;background:#fff;color:var(--text);font-family:inherit;margin-bottom:8px}
+  input:focus{outline:none;border-color:var(--accent)}
+  button{font-family:inherit;border:none;border-radius:999px;padding:11px 22px;font-size:1rem;font-weight:700;cursor:pointer;color:#fff;background:var(--accent);box-shadow:0 4px 0 var(--accent-dk)}
+  button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--accent-dk)}
+  button.green{background:var(--teal);box-shadow:0 4px 0 var(--teal-dk)}
+  button.ghost{background:#fff;color:var(--text);box-shadow:0 4px 0 var(--shadow);border:2px solid var(--line)}
   button.small{padding:5px 12px;font-size:.85rem;box-shadow:none}
   .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
   ul{list-style:none;padding:0;margin:0}
-  li.p{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:14px;padding:10px 14px;margin:8px 0;border:2px dashed #f0d9b5}
-  .msg{color:var(--red);font-weight:700;min-height:1.3em;margin-top:8px}
-  .linkbox{background:#fff;border:2px dashed var(--yellow);border-radius:14px;padding:10px;word-break:break-all;font-size:.9rem;margin:8px 0}
-  .big{font-size:1.6rem;font-weight:700;text-align:center;margin:10px 0}
-  .hint{background:var(--yellow);border-radius:12px;padding:8px 12px;margin:6px 0}
-  .hidden{display:none}
+  li.p{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:14px;padding:10px 14px;margin:8px 0;border:2px dashed var(--line)}
+  .msg{color:var(--accent-dk);font-weight:700;min-height:1.3em;margin-top:8px}
+  .linkbox{background:#fff;border:2px dashed var(--lav);border-radius:14px;padding:10px;word-break:break-all;font-size:.9rem;margin:8px 0}
+  .big{font-size:1.6rem;font-weight:700;text-align:center;margin:10px 0;color:var(--accent-dk)}
+  .hint{background:var(--lav);border-radius:12px;padding:8px 12px;margin:6px 0}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>🎄 年末派對交換禮物 🎁</h1>
+  <h1>🎉 瀝添二七年度秘密送禮大會 🎁</h1>
   <div class="sub" id="sub"></div>
+  <div class="budget">💰 禮物預算:HKD$200</div>
   <div id="app"></div>
 </div>
 
@@ -51,7 +59,6 @@ const api=async(path,body)=>{
 const base=location.origin+location.pathname;
 const copy=t=>navigator.clipboard.writeText(t).then(()=>alert("已複製 ✅"));
 
-/* ---------- 路由 ---------- */
 (async()=>{
   try{
     if(!E) return viewCreate();
@@ -61,11 +68,10 @@ const copy=t=>navigator.clipboard.writeText(t).then(()=>alert("已複製 ✅"));
   }catch(e){ app.innerHTML=`<div class="card">😢 ${esc(e.message)}</div>`; }
 })();
 
-/* ---------- 建立活動 ---------- */
 function viewCreate(){
   $("sub").textContent="主辦人建立活動,再分享連結俾大家";
-  app.innerHTML=`<div class="card"><h2>🎅 建立新活動</h2>
-    <input type="text" id="title" placeholder="活動名稱,例如:公司聖誕交換禮物" maxlength="40">
+  app.innerHTML=`<div class="card"><h2>👼 建立新活動</h2>
+    <input type="text" id="title" placeholder="活動名稱,例如:瀝添二七年度秘密送禮大會" maxlength="40">
     <div class="msg" id="msg"></div>
     <div class="row"><button onclick="createEv()">✨ 建立</button></div></div>`;
 }
@@ -77,7 +83,6 @@ async function createEv(){
   }catch(e){$("msg").textContent=e.message}
 }
 
-/* ---------- 主辦人頁 ---------- */
 async function viewAdmin(){
   const d=await api(`admin?e=${E}&a=${A}`);
   $("sub").textContent=d.title;
@@ -111,7 +116,6 @@ async function reset(){
   await api("reset",{e:E,a:A}); viewAdmin();
 }
 
-/* ---------- 參加者報名頁 ---------- */
 async function viewJoin(){
   const d=await api("event?e="+E);
   $("sub").textContent=d.title;
@@ -140,7 +144,6 @@ async function join(){
   }catch(e){$("msg").textContent=e.message}
 }
 
-/* ---------- 專屬連結頁 ---------- */
 let result=null;
 async function viewMe(){
   const d=await api(`me?e=${E}&t=${T}`);
@@ -155,14 +158,13 @@ async function viewMe(){
     return;
   }
   result=d;
-  app.innerHTML=`<div class="card"><h2>Hi ${esc(d.name)} 🎅 你要送禮物俾:</h2>
+  app.innerHTML=`<div class="card"><h2>Hi ${esc(d.name)} 👼 你要送禮物俾:</h2>
     <div class="big">🎁 ${esc(d.receiver.name)}</div>
     <div>${d.receiver.hints.map((h,i)=>`<div class="hint">💡 提示${i+1}:${esc(h)}</div>`).join("")}</div>
     <div class="row"><button onclick="saveImg()">📸 儲存為圖片</button></div>
     <p style="opacity:.7;font-size:.85rem">請勿俾其他人睇到呢個結果 🤫</p></div>`;
 }
 
-/* ---------- 一鍵儲存圖片(Canvas,無需外部套件) ---------- */
 function wrap(ctx,text,maxW){
   const lines=[];let line="";
   for(const ch of text){ if(ctx.measureText(line+ch).width>maxW){lines.push(line);line=ch}else line+=ch }
@@ -172,28 +174,32 @@ function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w
 function saveImg(){
   const W=750,H=1000,c=document.createElement("canvas");c.width=W;c.height=H;
   const x=c.getContext("2d"),F='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
-  x.fillStyle="#fff4e6";x.fillRect(0,0,W,H);
-  x.fillStyle="#ffd98a";
+  const g=x.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"#cdbaf0");g.addColorStop(.5,"#e3c6ef");g.addColorStop(1,"#f9d2e6");
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle="rgba(255,255,255,.6)";
   for(let i=0;i<W;i+=40)for(let j=0;j<H;j+=40){x.beginPath();x.arc(i+10,j+10,2.5,0,7);x.fill()}
-  x.fillStyle="#fffdf8";x.strokeStyle="#f3dcb8";x.lineWidth=6;
+  x.fillStyle="#fffafe";x.strokeStyle="#e3d2f7";x.lineWidth=6;
   rr(x,40,40,W-80,H-80,40);x.fill();x.stroke();
-  x.textAlign="center";x.fillStyle="#6b4a3a";
-  x.font=`bold 40px ${F}`;x.fillText("🎄 "+result.title,W/2,130,W-140);
+  x.textAlign="center";x.fillStyle="#4a3566";
+  x.font=`bold 38px ${F}`;x.fillText("🎁 "+result.title,W/2,130,W-140);
   x.font=`28px ${F}`;x.fillText(`${result.name},你要送禮物俾`,W/2,220);
-  x.fillStyle="#ffd6d0";rr(x,120,260,W-240,120,30);x.fill();
-  x.fillStyle="#e86a5c";x.font=`bold 64px ${F}`;x.fillText("🎁 "+result.receiver.name,W/2,342,W-280);
+  x.fillStyle="#fbd3ea";rr(x,120,260,W-240,120,30);x.fill();
+  x.fillStyle="#a94d8d";x.font=`bold 64px ${F}`;x.fillText("🎁 "+result.receiver.name,W/2,342,W-280);
   let y=450;
   result.receiver.hints.forEach((h,i)=>{
     x.font=`28px ${F}`;
     const lines=wrap(x,`💡 提示${i+1}:${h}`,W-240), bh=lines.length*40+30;
-    x.fillStyle="#ffd98a";rr(x,100,y,W-200,bh,24);x.fill();
-    x.fillStyle="#6b4a3a";x.textAlign="left";
+    x.fillStyle="#e4d4fa";rr(x,100,y,W-200,bh,24);x.fill();
+    x.fillStyle="#4a3566";x.textAlign="left";
     lines.forEach((l,k)=>x.fillText(l,125,y+42+k*40));
     x.textAlign="center";y+=bh+24;
   });
-  x.font=`22px ${F}`;x.fillStyle="#6b4a3a";x.globalAlpha=.6;
-  x.fillText("🤫 請保密,派對當日先揭曉!",W/2,H-90);x.globalAlpha=1;
-  const a=document.createElement("a");a.download=`交換禮物-${result.name}.png`;a.href=c.toDataURL("image/png");a.click();
+  x.fillStyle="#d46fb0";x.font=`bold 28px ${F}`;
+  x.fillText("💰 禮物預算:HKD$200",W/2,H-130);
+  x.font=`22px ${F}`;x.fillStyle="#4a3566";x.globalAlpha=.6;
+  x.fillText("🤫 請保密,派對當日先揭曉!",W/2,H-85);x.globalAlpha=1;
+  const a=document.createElement("a");a.download=`秘密送禮-${result.name}.png`;a.href=c.toDataURL("image/png");a.click();
 }
 </script>
 </body>
