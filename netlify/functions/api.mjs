@@ -50,7 +50,25 @@ export default async (req) => {
     return json({
       title: ev.title,
       drawn: ev.drawn,
-      people: ev.people.map((p) => ({ id: p.id, name: p.name })), // 只回傳名字
+      people: ev.people.map((p) => ({ id: p.id, name: p.name, viewed: !!p.viewedAt })),
+    });
+  }
+
+  // 主辦人:取得單一參加者專屬連結用 token(按需要先取)
+  if (route === "link") {
+    if (!isAdmin(q.get("a"))) return json({ error: "無權限" }, 403);
+    const p = ev.people.find((x) => x.id === q.get("id"));
+    if (!p) return json({ error: "找不到參加者" }, 404);
+    return json({ token: p.token });
+  }
+
+  // 主辦人:配對結果(只有名字,無提示、無代號)
+  if (route === "results") {
+    if (!isAdmin(q.get("a"))) return json({ error: "無權限" }, 403);
+    if (!ev.drawn) return json({ error: "未抽籤" }, 400);
+    const byId = Object.fromEntries(ev.people.map((p) => [p.id, p.name]));
+    return json({
+      pairs: ev.people.map((p) => ({ giver: p.name, receiver: byId[ev.pairs[p.id]] })),
     });
   }
 
@@ -70,12 +88,12 @@ export default async (req) => {
       const j = Math.floor(Math.random() * (i + 1));
       [ids[i], ids[j]] = [ids[j], ids[i]];
     }
-    // 排成一個大圓圈:每人送俾下一位,保證冇人抽到自己
     ev.pairs = {};
     ids.forEach((id, i) => (ev.pairs[id] = ids[(i + 1) % ids.length]));
     ev.drawn = true;
+    ev.people.forEach((p) => delete p.viewedAt);
     await save(eid, ev);
-    return json({ ok: true }); // 不回傳配對
+    return json({ ok: true });
   }
 
   if (route === "reset" && req.method === "POST") {
@@ -89,9 +107,16 @@ export default async (req) => {
   if (route === "me") {
     const me = ev.people.find((p) => p.token === q.get("t"));
     if (!me) return json({ error: "無效連結" }, 403);
-    if (!ev.drawn) return json({ title: ev.title, name: me.name, drawn: false });
+    if (!ev.drawn) return json({ title: ev.title, name: me.name, hints: me.hints, drawn: false });
+    if (!me.viewedAt) {
+      me.viewedAt = new Date().toISOString();
+      await save(eid, ev);
+    }
     const r = ev.people.find((p) => p.id === ev.pairs[me.id]);
-    return json({ title: ev.title, name: me.name, drawn: true, receiver: { name: r.name, hints: r.hints } });
+    return json({
+      title: ev.title, name: me.name, hints: me.hints, drawn: true,
+      receiver: { name: r.name, hints: r.hints },
+    });
   }
 
   return json({ error: "Not found" }, 404);
