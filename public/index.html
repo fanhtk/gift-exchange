@@ -39,6 +39,8 @@
   .linkbox{background:#fff;border:2px dashed var(--lav);border-radius:14px;padding:10px;word-break:break-all;font-size:.9rem;margin:8px 0}
   .big{font-size:1.6rem;font-weight:700;text-align:center;margin:10px 0;color:var(--accent-dk)}
   .hint{background:var(--lav);border-radius:12px;padding:8px 12px;margin:6px 0}
+  .tag{font-size:.78rem;padding:2px 8px;border-radius:999px;background:var(--lav);margin-left:6px;white-space:nowrap}
+  .btns{display:flex;gap:6px;flex-shrink:0}
 </style>
 </head>
 <body>
@@ -88,24 +90,53 @@ async function viewAdmin(){
   const d=await api(`admin?e=${E}&a=${A}`);
   $("sub").textContent=d.title;
   const joinLink=`${base}?e=${E}`, adminLink=location.href;
+  const seen=d.people.filter(p=>p.viewed).length;
   app.innerHTML=`
   <div class="card"><h2>📣 1. 分享報名連結俾大家</h2>
     <div class="linkbox">${joinLink}</div>
     <div class="row"><button onclick="copy('${joinLink}')">📋 複製報名連結</button></div></div>
-  <div class="card"><h2>👥 2. 參加者(${d.people.length} 人)</h2>
-    <ul>${d.people.map(p=>`<li class="p"><span>🧸 ${esc(p.name)}</span>
-      ${d.drawn?"":`<button class="small" onclick="rm('${p.id}')">刪除</button>`}</li>`).join("")||"<div>未有人報名</div>"}</ul>
+  <div class="card"><h2>👥 2. 參加者(${d.people.length} 人${d.drawn?`,已查看結果 ${seen} 人`:""})</h2>
+    <ul>${d.people.map(p=>`<li class="p"><span>🧸 ${esc(p.name)}${d.drawn?`<span class="tag">${p.viewed?"✅ 已查看":"⏳ 未查看"}</span>`:""}</span>
+      <span class="btns">
+        <button class="small ghost" onclick="copyLink('${p.id}')">🔗 專屬連結</button>
+        ${d.drawn?"":`<button class="small" onclick="rm('${p.id}')">刪除</button>`}
+      </span></li>`).join("")||"<div>未有人報名</div>"}</ul>
     <div class="msg" id="msg"></div>
     <div class="row">
       ${d.drawn
         ?`<button class="ghost" onclick="reset()">🔄 重置抽籤(會令所有人結果改變)</button>`
         :`<button class="green" onclick="draw()">🎲 一鍵抽籤</button>`}
       <button class="ghost" onclick="location.reload()">↻ 更新名單</button></div>
-    ${d.drawn?`<p>✅ 已抽籤!請通知大家入返自己嘅專屬 link 睇結果。你睇唔到任何人嘅配對。</p>`:""}
+    ${d.drawn?`<p>✅ 已抽籤!「🔗 專屬連結」可以複製某位參加者嘅連結,重新傳俾佢。</p>`:""}
   </div>
+  ${d.drawn?`<div class="card"><h2>📋 抽籤結果(只有主辦人睇到)</h2>
+    <p style="margin:0">只顯示送禮者同收禮者名字,唔包括提示答案。</p>
+    <div id="resBox"></div>
+    <div class="row">
+      <button class="ghost" onclick="showRes()">👀 顯示配對</button>
+      <button class="ghost" onclick="dlRes()">⬇️ 下載 CSV</button></div></div>`:""}
   <div class="card"><h2>🔑 主辦人連結(請自己保存)</h2>
     <div class="linkbox">${adminLink}</div>
     <div class="row"><button class="ghost" onclick="copy(location.href)">📋 複製</button></div></div>`;
+}
+async function copyLink(id){
+  try{
+    const d=await api(`link?e=${E}&a=${A}&id=${id}`);
+    const link=`${base}?e=${E}&t=${d.token}`;
+    try{await navigator.clipboard.writeText(link);alert("已複製專屬連結 ✅")}
+    catch{prompt("請手動複製:",link)}
+  }catch(e){alert(e.message)}
+}
+async function showRes(){
+  const d=await api(`results?e=${E}&a=${A}`);
+  $("resBox").innerHTML=`<ul>${d.pairs.map(p=>`<li class="p"><span>🎁 ${esc(p.giver)} ➜ ${esc(p.receiver)}</span></li>`).join("")}</ul>`;
+}
+async function dlRes(){
+  const d=await api(`results?e=${E}&a=${A}`);
+  const csv="\ufeff送禮者,收禮者\n"+d.pairs.map(p=>`"${p.giver.replace(/"/g,'""')}","${p.receiver.replace(/"/g,'""')}"`).join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  a.download="抽籤結果.csv";a.click();
 }
 async function rm(id){ if(confirm("確定刪除?")){await api("remove",{e:E,a:A,id}); viewAdmin();} }
 async function draw(){
@@ -155,12 +186,14 @@ async function viewMe(){
   const d=await api(`me?e=${E}&t=${T}`);
   $("sub").textContent=d.title;
   const link=location.href;
+  const mine=`<div class="card"><h2>📝 你填寫嘅提示(自己參考)</h2>
+    <div>${d.hints.map((h,i)=>`<div class="hint">💡 提示${i+1}:${esc(h)}</div>`).join("")}</div></div>`;
   if(!d.drawn){
     app.innerHTML=`<div class="card"><h2>Hi ${esc(d.name)} 👋</h2>
       <p>你已成功報名!主辦人抽籤之後,返嚟呢個連結就睇到結果 🎁</p>
       <p><b>請收藏你嘅專屬連結:</b></p><div class="linkbox">${link}</div>
       <div class="row"><button onclick="copy(location.href)">📋 複製連結</button>
-      <button class="ghost" onclick="location.reload()">↻ 睇下抽咗未</button></div></div>`;
+      <button class="ghost" onclick="location.reload()">↻ 睇下抽咗未</button></div></div>`+mine;
     return;
   }
   result=d;
@@ -168,7 +201,7 @@ async function viewMe(){
     <div class="big">🎁 ${esc(d.receiver.name)}</div>
     <div>${d.receiver.hints.map((h,i)=>`<div class="hint">💡 提示${i+1}:${esc(h)}</div>`).join("")}</div>
     <div class="row"><button onclick="saveImg()">📸 儲存為圖片</button></div>
-    <p style="opacity:.7;font-size:.85rem">請勿俾其他人睇到呢個結果 🤫</p></div>`;
+    <p style="opacity:.7;font-size:.85rem">請勿俾其他人睇到呢個結果 🤫</p></div>`+mine;
 }
 
 function wrap(ctx,text,maxW){
